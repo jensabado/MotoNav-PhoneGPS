@@ -1,0 +1,84 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1093627,
+    "appName": "MotoNav",
+    "appType": "app",
+    "version": {
+      "name": "2.0.0",
+      "code": 3
+    },
+    "icon": "icon.png",
+    "vender": "MotoNav",
+    "description": "Phone GPS companion display"
+  },
+  "permissions": [
+    "data:os.device.info",
+    "device:os.local_storage"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.0",
+      "target": "4.0",
+      "minVersion": "3.0"
+    }
+  },
+  "targets": {
+    "active2": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        },
+        "setting": {
+          "path": "setting/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "Active 2 Round",
+          "deviceSource": 8913152
+        },
+        {
+          "name": "Active 2 Round",
+          "deviceSource": 8913153
+        },
+        {
+          "name": "Active 2 Round",
+          "deviceSource": 8913155
+        },
+        {
+          "name": "Active 2 Round",
+          "deviceSource": 8913159
+        },
+        {
+          "name": "Active 2 Round NFC",
+          "deviceSource": 10092800
+        },
+        {
+          "name": "Active 2 Round NFC",
+          "deviceSource": 10092801
+        },
+        {
+          "name": "Active 2 Round NFC",
+          "deviceSource": 10092803
+        },
+        {
+          "name": "Active 2 Round NFC",
+          "deviceSource": 10092807
+        }
+      ],
+      "designWidth": 466
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "MotoNav"
+    }
+  },
+  "defaultLanguage": "en-US"
+}

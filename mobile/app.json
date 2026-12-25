@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "MotoNav Phone",
+    "slug": "motonav-phone",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.motonav.phone",
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MotoNav uses your phone location to show directions on your watch.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow location during an active navigation session while the phone screen is locked."
+      }
+    },
+    "android": {
+      "package": "com.motonav.phone",
+      "versionCode": 3
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow MotoNav to navigate while your phone is locked.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ]
+    ],
+    "platforms": [
+      "ios",
+      "android"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+mobile/ios/
+mobile/android/
+watch/dist/
+packages/
+.env
+.env.*
+*.ipa
+*.apk
+*.zab
