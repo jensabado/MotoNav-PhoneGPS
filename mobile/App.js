@@ -5,7 +5,7 @@ import * as Crypto from 'expo-crypto';
 import * as Clipboard from 'expo-clipboard';
 import Svg,{Circle,Line} from 'react-native-svg';
 import {resolveDestination} from './lib/engine.js';
-import {getConfig,getFrame,startNavigation,stopNavigation} from './lib/service.js';
+import {getConfig,getFrame,refreshNavigation,startNavigation,stopNavigation} from './lib/service.js';
 const C={bg:'#101923',panel:'#192a36',border:'#2d4554',white:'#eff9f9',muted:'#9ab5c0',accent:'#42d7b7'};
 const turn={left:'↰',right:'↱',straight:'↑',uturn:'⤺',roundabout:'⟳',finish:'●',other:'—'};
 const dist=x=>x==null?'—':x>=1000?(x/1000).toFixed(1)+' km':Math.round(x)+' m';
@@ -16,6 +16,14 @@ function Button({title,onPress,secondary=false,disabled=false}){
 export default function App(){
  const [dest,setDest]=useState(''),[relay,setRelay]=useState(''),[token,setToken]=useState(''),[active,setActive]=useState(false),[busy,setBusy]=useState(false),[frame,setFrame]=useState(null);
  useEffect(()=>{let mounted=true;(async()=>{const c=await getConfig();if(!mounted)return;if(c){setDest(c.text||'');setRelay(c.relay||'');setToken(c.token||'');setActive(!!c.active)}else setToken(await makeToken())})();const timer=setInterval(async()=>{if(mounted)setFrame(await getFrame())},1500);return()=>{mounted=false;clearInterval(timer)}},[]);
+ useEffect(()=>{
+  if(!active)return;
+  let cancelled=false;
+  const tick=async()=>{await refreshNavigation();if(!cancelled)setFrame(await getFrame())};
+  tick();
+  const timer=setInterval(tick,5000);
+  return()=>{cancelled=true;clearInterval(timer)};
+ },[active]);
  const start=async()=>{setBusy(true);try{const p=await resolveDestination(dest);if(!p)throw Error('Paste decimal coordinates or an expanded Maps place link. If a short link cannot be resolved, use coordinates.');await startNavigation({destination:p,text:dest,relay:relay.trim(),token});setActive(true)}catch(e){Alert.alert('Cannot start',String(e.message||e))}finally{setBusy(false)}};
  const stop=async()=>{setBusy(true);try{await stopNavigation();setActive(false);setFrame(null)}catch(e){Alert.alert('Stop',String(e.message||e))}finally{setBusy(false)}};
  const fresh=active&&frame&&Date.now()-frame.at<15000;
