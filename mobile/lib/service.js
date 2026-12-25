@@ -56,6 +56,16 @@ export async function startNavigation(c){
     Location.getCurrentPositionAsync({accuracy:Location.Accuracy.High}).then(enqueue).catch(()=>{});
   }catch(e){await save(KEY,{...c,active:false});throw e}
 }
+// iOS can delay background callbacks even while the app is visible. Keep the
+// relay session alive with a foreground GPS fix while MotoNav is open.
+export async function refreshNavigation(){
+  const c=await getConfig();
+  if(!c?.active)return;
+  try{
+    const location=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.BestForNavigation});
+    await enqueue(location);
+  }catch{}
+}
 export async function stopNavigation(){
   const c=await getConfig();if(!c)return;
   await save(KEY,{...c,active:false});
