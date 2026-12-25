@@ -46,7 +46,8 @@ workflows:
           test -f "$APP/Info.plist"
           EXEC="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
           test -f "$APP/$EXEC"
-          lipo -verify_arch arm64 "$APP/$EXEC"
+          lipo "$APP/$EXEC" -verify_arch arm64
+          echo "Verified iPhone arm64 executable"
           PACKAGE_DIR="$(mktemp -d)"
           mkdir -p "$PACKAGE_DIR/Payload"
           ditto "$APP" "$PACKAGE_DIR/Payload/$(basename "$APP")"
