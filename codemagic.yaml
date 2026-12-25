@@ -1,0 +1,60 @@
+workflows:
+  motonav-ios-unsigned:
+    name: MotoNav iOS unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      node: v22.16.0
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install Expo and React Native dependencies
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/mobile"
+          node --version
+          xcodebuild -version
+          npm ci
+      - name: Generate native iOS project
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/mobile"
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install
+      - name: Compile unsigned iPhone app
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/mobile"
+          WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' | head -1)"
+          test -n "$WORKSPACE"
+          SCHEME="$(basename "$WORKSPACE" .xcworkspace)"
+          xcodebuild -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$CM_BUILD_DIR/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+      - name: Package and verify unsigned IPA
+        script: |
+          set -euo pipefail
+          APP="$(find "$CM_BUILD_DIR/build/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -1)"
+          test -n "$APP"
+          test -f "$APP/Info.plist"
+          EXEC="$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          test -f "$APP/$EXEC"
+          lipo -verify_arch arm64 "$APP/$EXEC"
+          PACKAGE_DIR="$(mktemp -d)"
+          mkdir -p "$PACKAGE_DIR/Payload"
+          ditto "$APP" "$PACKAGE_DIR/Payload/$(basename "$APP")"
+          cd "$PACKAGE_DIR"
+          /usr/bin/zip -qry "$CM_BUILD_DIR/MotoNav-unsigned.ipa" Payload
+          /usr/bin/unzip -tq "$CM_BUILD_DIR/MotoNav-unsigned.ipa"
+          cd "$CM_BUILD_DIR"
+          /usr/bin/zip -q MotoNav-iPhone-download.zip MotoNav-unsigned.ipa
+          /usr/bin/unzip -tq MotoNav-iPhone-download.zip
+    artifacts:
+      - MotoNav-unsigned.ipa
+      - MotoNav-iPhone-download.zip
