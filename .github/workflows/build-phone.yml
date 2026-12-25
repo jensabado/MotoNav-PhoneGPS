@@ -1,0 +1,56 @@
+name: MotoNav native packages
+on:
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - run: cd android && ./gradlew assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotoNav-Android-APK
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+  ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: cd ios && pod install
+      - name: Compile unsigned iPhone device build
+        run: |
+          WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath "$RUNNER_TEMP/motonav" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          APP=$(find "$RUNNER_TEMP/motonav/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP" && test -d "$APP"
+          mkdir -p "$RUNNER_TEMP/MotoNav/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/MotoNav/Payload/"
+          cd "$RUNNER_TEMP/MotoNav" && zip -qr "$GITHUB_WORKSPACE/MotoNav-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotoNav-iOS-unsigned-IPA
+          path: MotoNav-unsigned.ipa
